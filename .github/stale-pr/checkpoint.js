@@ -1,6 +1,6 @@
 import { readFile, rename, writeFile } from 'node:fs/promises';
 
-// The mode belongs to the checkpoint; manual follow-up survives mode changes.
+// The mode belongs to the checkpoint; unresolved follow-up survives mode changes.
 export function newCheckpoint(repository, mode, source = null) {
   return { version: 2, repository, mode, source, cursor: null, retry: [], manual: [], turn: 'fresh' };
 }
@@ -13,7 +13,10 @@ export function validateCheckpoint(state, repository, mode, source) {
   if (!state || state.version !== 2 || state.repository !== repository ||
       !['observe', 'mark', 'close'].includes(state.mode) || state.mode !== mode ||
       !['fresh', 'retry'].includes(state.turn) || !Array.isArray(state.retry) ||
-      state.retry.some(item => !item || !validNumber(item.number) || typeof item.manual !== 'boolean') ||
+      state.retry.some(item => !item || !validNumber(item.number) || typeof item.manual !== 'boolean' ||
+        item.pendingLabel !== undefined && typeof item.pendingLabel !== 'boolean' ||
+        item.pendingReview !== undefined && typeof item.pendingReview !== 'boolean' ||
+        item.pendingWarning !== undefined && !validNumber(item.pendingWarning)) ||
       new Set(state.retry.map(item => item.number)).size !== state.retry.length ||
       !Array.isArray(state.manual) || state.manual.some(number => !validNumber(number)) ||
       new Set(state.manual).size !== state.manual.length) return false;
@@ -32,8 +35,10 @@ export async function loadCheckpoint(path, repository, mode, source, log = conso
     if (!validateCheckpoint(state, repository, state?.mode, source)) throw new SyntaxError('invalid or incompatible checkpoint');
     if (state.mode !== mode) {
       log(`Checkpoint reset: mode changed from ${state.mode} to ${mode}.`);
-      // Do not replay an unresolved ambiguous write after changing modes.
-      return { ...newCheckpoint(repository, mode), manual: state.manual };
+      // Start a new scan, but retain the evidence needed to safely reconcile writes.
+      const retry = state.retry.filter(item =>
+        item.manual || item.pendingLabel || item.pendingReview || item.pendingWarning);
+      return { ...newCheckpoint(repository, mode), retry, manual: state.manual };
     }
     log('Checkpoint restored.');
     return state;

@@ -1,0 +1,27 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: Vita3K.Vita3K
+PackageVersion: 0.2.1.4696
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: Vita3K.exe
+FileExtensions:
+- bin
+- pkg
+- pup
+- rif
+- vpk
+- zip
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: Microsoft.VCRedist.2015+.x64
+ReleaseDate: 2026-12-19
+ArchiveBinariesDependOnPath: true
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/Vita3K/Vita3K/releases/download/continuous/windows-latest.zip
+  InstallerSha256: 00444B6EA2A9B69D9DF8782BA2BF0C389B4C84EF0309C8D8CA7F2C06654F09AD
+ManifestType: installer
+ManifestVersion: 1.28.0
