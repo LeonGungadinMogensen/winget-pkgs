@@ -1,0 +1,18 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: Sourcegraph.Amp
+PackageVersion: 0.0.1797724867-g879111
+InstallerType: portable
+Commands:
+- amp
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: Microsoft.VCRedist.2015+.x64
+ReleaseDate: 2026-12-20
+Installers:
+- Architecture: x64
+  InstallerUrl: https://static.ampcode.com/cli/0.0.1797724867-g879111/amp-windows-x64-baseline.exe
+  InstallerSha256: 397BE70591D0A15AC2780823BE55044A52ADEA0DB81951470178B674BD05C85D
+ManifestType: installer
+ManifestVersion: 1.28.0
